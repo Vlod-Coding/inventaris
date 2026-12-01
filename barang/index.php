@@ -11,8 +11,9 @@ session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
 require_once '../config/permissions.php';
+require_once '../config/stock_helper.php';
 
-// Check if user can access this page (CS and Admin only)
+// All roles can view this page; only CS and Administrator can manage items.
 check_page_access('barang');
 
 // Set variabel untuk template
@@ -94,7 +95,7 @@ include '../includes/header.php';
                 </div>
                 
                 <div class="table-responsive">
-                    <table id="tableBarang" class="table table-hover table-striped">
+                    <table id="tableBarang" class="table table-hover table-striped table-datatable">
                         <thead class="table-light">
                             <tr>
                                 <th width="5%" class="text-center sortable">No</th>
@@ -128,17 +129,12 @@ include '../includes/header.php';
                                     <td><?= $row['satuan'] ?></td>
                                     <td class="text-center" data-sort="<?= $row['stok'] ?>">
                                         <?php
-                                        // Tentukan warna badge berdasarkan jumlah stok
-                                        if ($row['stok'] < 10) {
-                                            $badge_class = 'bg-danger'; // Merah untuk stok < 10
-                                        } elseif ($row['stok'] < 50) {
-                                            $badge_class = 'bg-warning'; // Kuning untuk stok 10-49
-                                        } else {
-                                            $badge_class = 'bg-success'; // Hijau untuk stok >= 50
-                                        }
+                                        $stock_status = get_stock_status($row['stok']);
                                         ?>
-                                        <span class="badge <?= $badge_class ?>">
+                                        <span class="badge <?= $stock_status['badge_class'] ?>">
+                                            <i class="fas fa-<?= $stock_status['icon'] ?> me-1"></i>
                                             <?= number_format($row['stok']) ?> <?= $row['satuan'] ?>
+                                            <span class="ms-1"><?= $stock_status['status'] ?></span>
                                         </span>
                                     </td>
                                     <td class="text-center">
@@ -210,16 +206,12 @@ include '../includes/header.php';
                                 <th>Stok</th>
                                 <td>
                                     <?php
-                                    if ($item['stok'] < 10) {
-                                        $badge_class = 'bg-danger';
-                                    } elseif ($item['stok'] < 50) {
-                                        $badge_class = 'bg-warning';
-                                    } else {
-                                        $badge_class = 'bg-success';
-                                    }
+                                    $stock_status = get_stock_status($item['stok']);
                                     ?>
-                                    <span class="badge <?= $badge_class ?>">
+                                    <span class="badge <?= $stock_status['badge_class'] ?>">
+                                        <i class="fas fa-<?= $stock_status['icon'] ?> me-1"></i>
                                         <?= number_format($item['stok']) ?> <?= $item['satuan'] ?>
+                                        <span class="ms-1"><?= $stock_status['status'] ?></span>
                                     </span>
                                 </td>
                             </tr>
@@ -243,8 +235,6 @@ include '../includes/header.php';
 <script>
     // Initialize table search and sort
     document.addEventListener('DOMContentLoaded', function() {
-        initTable('tableBarang', 'searchBarang');
-        
         <?php if ($show_cascade_popup && $cascade_data): ?>
         // Show cascade delete confirmation popup
         showCascadeDeletePopup(<?= json_encode($cascade_data) ?>);

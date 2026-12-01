@@ -92,13 +92,13 @@ include '../includes/header.php';
                                     $role_badge = '';
                                     switch($row['role']) {
                                         case 'owner':
-                                            $role_badge = '<span class="badge bg-dark">Owner</span>';
+                                            $role_badge = '<span class="badge bg-dark text-white">Owner</span>';
                                             break;
                                         case 'administrator':
-                                            $role_badge = '<span class="badge" style="background: #2d2d2d;">Administrator</span>';
+                                            $role_badge = '<span class="badge text-white" style="background: #1d428a;">Administrator</span>';
                                             break;
                                         case 'cs':
-                                            $role_badge = '<span class="badge" style="background: #666666;">CS</span>';
+                                            $role_badge = '<span class="badge text-white" style="background: #3b82c4;">CS</span>';
                                             break;
                                     }
                             ?>
@@ -177,7 +177,7 @@ function confirmDelete(userId, username) {
         html: `Apakah Anda yakin ingin menghapus user <strong>${username}</strong>?<br><small class="text-muted">Tindakan ini tidak dapat dibatalkan!</small>`,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#1a1a1a',
+        confirmButtonColor: '#1d428a',
         cancelButtonColor: '#6c757d',
         confirmButtonText: 'Ya, Hapus!',
         cancelButtonText: 'Batal'

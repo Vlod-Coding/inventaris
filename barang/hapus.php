@@ -10,7 +10,10 @@
 session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
+require_once '../config/permissions.php';
 require_once '../config/log_helper.php';
+
+check_page_access('manage_barang');
 
 // Cek parameter id
 if (!isset($_GET['id']) || empty($_GET['id'])) {

@@ -28,9 +28,7 @@
     <footer class="mt-5 py-4 text-center text-muted">
         <hr>
         <p class="mb-0">
-            &copy; <?= date('Y') ?> Sistem Inventaris. 
-            Dibuat dengan <i class="fas fa-heart text-danger"></i> 
-            untuk Tugas Akhir
+            &copy; <?= date('Y') ?> PT. DIGITAL INOVASI SOLUSI ASIA
         </p>
     </footer>
 
@@ -59,8 +57,11 @@
                     "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/id.json"
                 },
                 "pageLength": 10,
+                "lengthMenu": [[5, 10, 15, 25, 50], [5, 10, 15, 25, 50]],
+                "pagingType": "simple_numbers",
                 "ordering": true,
-                "searching": true
+                "searching": true,
+                "dom": '<"top"lf>rt<"bottom"ip><"clear">'
             });
         });
         
@@ -163,6 +164,49 @@
             }
         });
         
+        // Auto show popup untuk status CRUD dari redirect
+        function showCrudPopupFromQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const status = params.get('status');
+            const message = params.get('msg');
+
+            if (!status) {
+                return;
+            }
+
+            const popupMap = {
+                success: { icon: 'success', title: 'Berhasil!', text: 'Operasi berhasil dilakukan.' },
+                success_add: { icon: 'success', title: 'Berhasil!', text: 'Data berhasil ditambahkan.' },
+                success_edit: { icon: 'success', title: 'Berhasil!', text: 'Data berhasil diubah.' },
+                success_delete: { icon: 'success', title: 'Berhasil!', text: 'Data berhasil dihapus.' },
+                error: { icon: 'error', title: 'Gagal!', text: message || 'Terjadi kesalahan saat memproses data.' },
+                has_transaction: { icon: 'warning', title: 'Peringatan!', text: message || 'Data masih memiliki relasi transaksi.' }
+            };
+
+            const config = popupMap[status];
+            if (!config) {
+                return;
+            }
+
+            if (message) {
+                config.text = decodeURIComponent(message.replace(/\+/g, ' '));
+            }
+
+            Swal.fire({
+                icon: config.icon,
+                title: config.title,
+                text: config.text,
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#1d428a',
+                timer: status === 'success' || status === 'success_add' || status === 'success_edit' || status === 'success_delete' ? 2200 : undefined,
+                timerProgressBar: status === 'success' || status === 'success_add' || status === 'success_edit' || status === 'success_delete'
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showCrudPopupFromQuery();
+        });
+
         // Auto hide alert setelah 5 detik
         setTimeout(function() {
             $('.alert').fadeOut('slow');

@@ -171,7 +171,7 @@ document.getElementById('formEditUser').addEventListener('submit', function(e) {
                 icon: 'error',
                 title: 'Password Tidak Cocok!',
                 text: 'Password dan konfirmasi password harus sama.',
-                confirmButtonColor: '#1a1a1a'
+                confirmButtonColor: '#1d428a'
             });
         }
     }

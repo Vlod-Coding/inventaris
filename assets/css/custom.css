@@ -11,8 +11,19 @@
    CSS VARIABLES
    ======================================== */
 :root {
-    --primary-color: #1a1a1a;
-    --secondary-color: #2d2d2d;
+    --primary-color: #1d428a;
+    --secondary-color: #15366f;
+    --accent-color: #2f80ed;
+    --primary-soft: #e8f2ff;
+    --surface-color: #ffffff;
+    --page-background: #f3f6fb;
+    --border-color: #e3eaf3;
+    --text-color: #253247;
+    --muted-color: #6b778c;
+    --bs-primary: #1d428a;
+    --bs-primary-rgb: 29, 66, 138;
+    --bs-link-color: #1d428a;
+    --bs-link-hover-color: #15366f;
     --sidebar-width: 250px;
     --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
@@ -26,7 +37,8 @@
 
 body {
     font-family: var(--font-family);
-    background-color: #f5f5f5;
+    background-color: var(--page-background);
+    color: var(--text-color);
     font-weight: 400;
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
@@ -56,7 +68,7 @@ h6 {
    HAMBURGER MENU BUTTON
    ======================================== */
 .hamburger-btn-navbar {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     border: none;
     width: 45px;
     height: 45px;
@@ -74,7 +86,7 @@ h6 {
 .hamburger-btn-navbar:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%);
+    background: linear-gradient(135deg, #2856a5 0%, var(--primary-color) 100%);
 }
 
 .hamburger-btn-navbar:active {
@@ -132,24 +144,25 @@ h6 {
     left: 0;
     height: 100vh;
     width: var(--sidebar-width);
-    background: linear-gradient(180deg, #1a1a1a 0%, #0d0d0d 100%);
-    color: white;
+    background: var(--surface-color);
+    color: var(--text-color);
     transition: all 0.3s;
     z-index: 1000;
     overflow-y: auto;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+    border-right: 1px solid var(--border-color);
+    box-shadow: 2px 0 12px rgba(29, 66, 138, 0.06);
 }
 
 .sidebar .logo {
     text-align: center;
-    padding: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .sidebar .logo .logo-link {
     display: block;
     text-decoration: none;
-    color: white;
+    color: var(--text-color);
     transition: all 0.3s ease;
 }
 
@@ -158,24 +171,38 @@ h6 {
     transform: scale(1.02);
 }
 
-.sidebar .logo i {
-    font-size: 3rem;
-    margin-bottom: 10px;
-    text-decoration: none;
-    color: white;
+.sidebar .logo .sidebar-logo {
+    display: block;
+    width: 190px;
+    height: 145px;
+    object-fit: contain;
+    margin: 0 auto;
 }
 
 .sidebar .logo h5 {
-    color: white;
+    color: var(--text-color);
     margin-bottom: 5px;
 }
 
 .sidebar .logo small {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--muted-color);
+}
+
+.sidebar .user-info {
+    border-color: var(--border-color) !important;
+    color: var(--text-color);
+}
+
+.sidebar .user-info .text-white-50 {
+    color: var(--muted-color) !important;
+}
+
+.sidebar .user-info > i {
+    color: var(--primary-color);
 }
 
 .sidebar .nav-link {
-    color: rgba(255, 255, 255, 0.7);
+    color: #53627a;
     padding: 15px 25px;
     transition: all 0.3s;
     border-left: 3px solid transparent;
@@ -184,15 +211,20 @@ h6 {
 
 .sidebar .nav-link:hover,
 .sidebar .nav-link.active {
-    color: white;
-    background: rgba(255, 255, 255, 0.1);
-    border-left-color: white;
+    color: var(--primary-color);
+    background: var(--primary-soft);
+    border-left-color: var(--accent-color);
     text-decoration: none;
 }
 
 .sidebar .nav-link i {
     width: 25px;
     margin-right: 10px;
+}
+
+.sidebar hr {
+    border-color: var(--border-color) !important;
+    opacity: 1;
 }
 
 /* ========================================
@@ -208,8 +240,8 @@ h6 {
    NAVBAR
    ======================================== */
 .top-navbar {
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    background: var(--surface-color);
+    box-shadow: 0 2px 12px rgba(29, 66, 138, 0.06);
     padding: 16px 30px;
     margin-bottom: 30px;
     border-radius: 0 0 12px 12px;
@@ -218,7 +250,11 @@ h6 {
 .top-navbar h5 {
     font-weight: 600;
     margin-bottom: 0;
-    color: #1a1a1a;
+    color: var(--text-color);
+}
+
+.top-navbar h5 i {
+    color: var(--primary-color);
 }
 
 /* ========================================
@@ -231,13 +267,13 @@ h6 {
 }
 
 .breadcrumb-item a {
-    color: #2d2d2d;
+    color: var(--primary-color);
     text-decoration: none;
     font-weight: 500;
 }
 
 .breadcrumb-item a:hover {
-    color: #000000;
+    color: var(--secondary-color);
 }
 
 .breadcrumb-item.active {
@@ -263,8 +299,26 @@ h6 {
 }
 
 .dropdown-item:hover {
-    background-color: #f5f5f5;
-    color: #1a1a1a;
+    background-color: var(--primary-soft);
+    color: var(--primary-color);
+}
+
+.dropdown-item:active {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.top-navbar .btn-light {
+    background-color: var(--primary-soft);
+    border-color: #d7e6fb;
+    color: var(--primary-color);
+}
+
+.top-navbar .btn-light:hover,
+.top-navbar .btn-light:focus {
+    background-color: #dceaff;
+    border-color: #c4daf8;
+    color: var(--secondary-color);
 }
 
 /* ========================================
@@ -272,7 +326,7 @@ h6 {
    ======================================== */
 .form-control,
 .form-select {
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 10px 14px;
     font-size: 0.9375rem;
@@ -286,13 +340,13 @@ h6 {
 
 .form-control:focus,
 .form-select:focus {
-    border-color: #1a1a1a;
-    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px rgba(47, 128, 237, 0.15);
 }
 
 .form-label {
     font-weight: 500;
-    color: #4a5568;
+    color: #43516a;
     margin-bottom: 8px;
 }
 
@@ -300,7 +354,7 @@ h6 {
    CARD STYLES
    ======================================== */
 .card {
-    border: 1px solid rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--border-color);
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     margin-bottom: 20px;
@@ -313,7 +367,7 @@ h6 {
 }
 
 .card-header {
-    background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     color: white;
     border-radius: 12px 12px 0 0 !important;
     font-weight: 600;
@@ -336,15 +390,15 @@ h6 {
 }
 
 .stat-card.blue {
-    border-left-color: #2d2d2d;
+    border-left-color: var(--primary-color);
 }
 
 .stat-card.green {
-    border-left-color: #00ff0d;
+    border-left-color: #16a34a;
 }
 
 .stat-card.orange {
-    border-left-color: #666666;
+    border-left-color: #f0ad2e;
 }
 
 .stat-card.red {
@@ -362,16 +416,42 @@ h6 {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     border: none;
     color: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 8px rgba(29, 66, 138, 0.2);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%);
+    background: linear-gradient(135deg, #2856a5 0%, var(--primary-color) 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(29, 66, 138, 0.25);
+}
+
+.btn-dark {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-dark:hover,
+.btn-dark:focus {
+    background: linear-gradient(135deg, #2856a5 0%, var(--primary-color) 100%);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-secondary {
+    background: #526984;
+    border-color: #526984;
+    color: #fff;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus {
+    background: #40546d;
+    border-color: #40546d;
+    color: #fff;
 }
 
 .btn-sm {
@@ -380,59 +460,60 @@ h6 {
 }
 
 .btn-info {
-    background: linear-gradient(135deg, #4a4a4a 0%, #5a5a5a 100%);
+    background: linear-gradient(135deg, var(--accent-color) 0%, #2563c7 100%);
     border: none;
     color: white;
 }
 
 .btn-info:hover {
-    background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%);
+    background: linear-gradient(135deg, #2563c7 0%, var(--primary-color) 100%);
 }
 
 .btn-warning {
-    background: linear-gradient(135deg, #666666 0%, #777777 100%);
-    border: none;
-    color: white;
+    background: linear-gradient(135deg, var(--accent-color) 0%, #2563c7 100%);
+    border: 1px solid #2563c7;
+    color: #fff;
 }
 
 .btn-warning:hover {
-    background: linear-gradient(135deg, #4a4a4a 0%, #5a5a5a 100%);
+    background: linear-gradient(135deg, #2563c7 0%, var(--primary-color) 100%);
+    color: #fff;
 }
 
 .btn-danger {
-    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+    background: linear-gradient(135deg, #e34b59 0%, #c92f41 100%);
     border: none;
     color: white;
 }
 
 .btn-danger:hover {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, #c92f41 0%, #ad2434 100%);
 }
 
 .btn-success {
-    background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%);
+    background: linear-gradient(135deg, #20a46b 0%, #168653 100%);
     border: none;
     color: white;
 }
 
 .btn-success:hover {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    background: linear-gradient(135deg, #168653 0%, #116c43 100%);
 }
 
 /* ========================================
    TABLES
    ======================================== */
 .table {
-    background: white;
+    background: var(--surface-color);
     font-size: 0.9375rem;
 }
 
 .table thead th {
     font-weight: 600;
     letter-spacing: -0.01em;
-    border-bottom: 2px solid #e5e5e5;
+    border-bottom: 2px solid #dce5f0;
     padding: 14px 12px;
-    background: linear-gradient(180deg, #fafafa 0%, #f5f5f5 100%);
+    background: linear-gradient(180deg, #f8faff 0%, #edf3fa 100%);
 }
 
 .table tbody td {
@@ -441,7 +522,7 @@ h6 {
 }
 
 .table-hover tbody tr:hover {
-    background-color: #f5f5f5;
+    background-color: #f1f6fc;
 }
 
 /* DataTables Select Dropdown Spacing */
@@ -461,6 +542,31 @@ h6 {
     padding: 6px 12px;
     border-radius: 6px;
     letter-spacing: -0.01em;
+}
+
+.badge.bg-dark {
+    background-color: var(--primary-color) !important;
+}
+
+.badge.bg-info {
+    background-color: var(--primary-soft) !important;
+    color: var(--primary-color) !important;
+}
+
+.modal-header.bg-info {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+}
+
+.alert-info,
+.alert-primary {
+    background-color: var(--primary-soft);
+    border-color: #c8dcf7;
+    color: #17427f;
+}
+
+.alert-info .alert-link,
+.alert-primary .alert-link {
+    color: var(--secondary-color);
 }
 
 /* ========================================
@@ -490,7 +596,7 @@ h6 {
 .logout-modal {
     background: white;
     border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 10px 40px rgba(20, 42, 77, 0.2);
     max-width: 450px;
     width: 90%;
     overflow: hidden;
@@ -503,7 +609,7 @@ h6 {
 }
 
 .logout-modal-header {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     color: white;
     padding: 24px 30px;
     text-align: center;
@@ -558,15 +664,15 @@ h6 {
 }
 
 .btn-logout-confirm {
-    background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
     color: white;
     border: none;
 }
 
 .btn-logout-confirm:hover {
-    background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    background: linear-gradient(135deg, #2856a5 0%, var(--primary-color) 100%);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 4px 12px rgba(29, 66, 138, 0.25);
 }
 
 .btn-logout-cancel {
@@ -651,8 +757,9 @@ h6 {
         padding: 15px;
     }
 
-    .sidebar .logo i {
-        font-size: 2rem;
+    .sidebar .logo .sidebar-logo {
+        width: 170px;
+        height: 128px;
     }
 
     .sidebar .logo h5 {

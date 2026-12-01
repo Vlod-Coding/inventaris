@@ -182,7 +182,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
             icon: 'warning',
             title: 'Tidak Ada Perubahan',
             text: 'Silakan isi minimal satu field untuk melakukan perubahan!',
-            confirmButtonColor: '#1a1a1a'
+            confirmButtonColor: '#1d428a'
         });
         return;
     }
@@ -193,7 +193,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
             icon: 'error',
             title: 'Username Terlalu Pendek',
             text: 'Username minimal 3 karakter!',
-            confirmButtonColor: '#1a1a1a'
+            confirmButtonColor: '#1d428a'
         });
         return;
     }
@@ -206,7 +206,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
                 icon: 'error',
                 title: 'Field Password Tidak Lengkap',
                 text: 'Jika ingin mengubah password, semua field password harus diisi!',
-                confirmButtonColor: '#1a1a1a'
+                confirmButtonColor: '#1d428a'
             });
             return;
         }
@@ -217,7 +217,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
                 icon: 'error',
                 title: 'Password Tidak Cocok',
                 text: 'Konfirmasi password tidak cocok dengan password baru!',
-                confirmButtonColor: '#1a1a1a'
+                confirmButtonColor: '#1d428a'
             });
             return;
         }
@@ -228,7 +228,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
                 icon: 'error',
                 title: 'Password Terlalu Pendek',
                 text: 'Password minimal 6 karakter!',
-                confirmButtonColor: '#1a1a1a'
+                confirmButtonColor: '#1d428a'
             });
             return;
         }
@@ -283,7 +283,7 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
         html: htmlContent,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonColor: '#1a1a1a',
+        confirmButtonColor: '#1d428a',
         cancelButtonColor: '#6c757d',
         confirmButtonText: 'Ya, Update!',
         cancelButtonText: 'Batal',

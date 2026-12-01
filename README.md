@@ -53,7 +53,7 @@
 - **Print PDF** - Direct download dengan html2pdf.js
 
 ### 👥 User Management
-- **Role-Based Access Control** - Admin & Customer Service
+- **Role-Based Access Control** - Administrator and CS can manage inventory; Owner has read-only access with report exports
 - **Activity Logging** - Track semua aktivitas user
 - **Password Security** - Hashing dengan bcrypt
 - **Session Management** - Auto-timeout untuk keamanan
@@ -93,8 +93,8 @@
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/yourusername/sistem-inventaris.git
-cd sistem-inventaris
+git clone https://github.com/yourusername/inventaris.git
+cd inventaris
 
 # 2. Install dependencies
 composer install

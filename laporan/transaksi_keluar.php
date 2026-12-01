@@ -156,7 +156,7 @@ include '../includes/header.php';
                         <hr>
                     </div>
                     
-                    <table id="tableLaporanKeluar" class="table table-hover table-striped table-bordered">
+                    <table id="tableLaporanKeluar" class="table table-hover table-striped table-bordered table-datatable">
                         <thead class="table-danger">
                             <tr class="text-center">
                                 <th width="5%" class="sortable">No</th>
@@ -382,15 +382,6 @@ function exportExcel() {
     // Redirect ke export Excel dengan parameter tanggal
     window.location.href = `export_transaksi_keluar_excel.php?tanggal_awal=${tanggalAwal}&tanggal_akhir=${tanggalAkhir}`;
 }
-</script>
-
-<!-- Include Table Utils -->
-<script src="../assets/js/table-utils.js"></script>
-<script>
-    // Initialize table search and sort
-    document.addEventListener('DOMContentLoaded', function() {
-        initTable('tableLaporanKeluar', 'searchLaporanKeluar');
-    });
 </script>
 
 <?php include '../includes/footer.php'; ?>

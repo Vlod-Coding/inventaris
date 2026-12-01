@@ -174,7 +174,7 @@ include '../includes/header.php';
                         <hr>
                     </div>
                     
-                    <table id="tableStokBarang" class="table table-hover table-striped table-bordered">
+                    <table id="tableStokBarang" class="table table-hover table-striped table-bordered table-datatable">
                         <thead class="table-primary">
                             <tr class="text-center">
                                 <th width="5%" class="sortable">No</th>
@@ -352,15 +352,6 @@ function exportExcel() {
     // Redirect ke file export Excel
     window.location.href = 'export_stok_excel.php<?= !empty($filter_kategori) ? "?kategori=$filter_kategori" : "" ?>';
 }
-</script>
-
-<!-- Include Table Utils -->
-<script src="../assets/js/table-utils.js"></script>
-<script>
-    // Initialize table search and sort
-    document.addEventListener('DOMContentLoaded', function() {
-        initTable('tableStokBarang', 'searchStokBarang');
-    });
 </script>
 
 <?php include '../includes/footer.php'; ?>

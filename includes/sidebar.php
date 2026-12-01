@@ -26,9 +26,11 @@ if (strpos($_SERVER['REQUEST_URI'], '/inventaris/') !== false) {
     <!-- Logo -->
     <div class="logo">
         <a href="<?= $base_path ?>/index.php" class="logo-link">
-            <i class="fas fa-box-open"></i>
-            <h5 class="mb-0">Sistem Inventaris</h5>
-            <small>Manajemen Stok Barang</small>
+            <img src="<?= $base_path ?>/assets/images/logo-sidebar.png"
+                 alt="Logo Sistem Inventaris"
+                 class="sidebar-logo"
+                 width="190"
+                 height="145">
         </a>
     </div>
     
@@ -68,8 +70,8 @@ if (strpos($_SERVER['REQUEST_URI'], '/inventaris/') !== false) {
             Dashboard
         </a>
         
-        <!-- Data Barang (CS & Admin only) -->
-        <?php if (isset($_SESSION['role']) && in_array($_SESSION['role'], ['cs', 'administrator'])): ?>
+        <!-- Data Barang (CS, Admin & Owner) -->
+        <?php if (isset($_SESSION['role']) && in_array($_SESSION['role'], ['cs', 'administrator', 'owner'])): ?>
         <a href="<?= $base_path ?>/barang/index.php" 
            class="nav-link <?= (strpos($current_uri, '/barang/') !== false) ? 'active' : '' ?>">
             <i class="fas fa-boxes"></i>
@@ -77,7 +79,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/inventaris/') !== false) {
         </a>
         <?php endif; ?>
         
-        <!-- Stok Masuk (CS & Admin only) -->
+        <!-- Stok Masuk (CS & Admin) -->
         <?php if (isset($_SESSION['role']) && in_array($_SESSION['role'], ['cs', 'administrator'])): ?>
         <a href="<?= $base_path ?>/transaksi/stok_masuk.php" 
            class="nav-link <?= ($current_page == 'stok_masuk.php') ? 'active' : '' ?>">
@@ -86,7 +88,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/inventaris/') !== false) {
         </a>
         <?php endif; ?>
         
-        <!-- Stok Keluar (CS & Admin only) -->
+        <!-- Stok Keluar (CS & Admin) -->
         <?php if (isset($_SESSION['role']) && in_array($_SESSION['role'], ['cs', 'administrator'])): ?>
         <a href="<?= $base_path ?>/transaksi/stok_keluar.php" 
            class="nav-link <?= ($current_page == 'stok_keluar.php') ? 'active' : '' ?>">
@@ -124,7 +126,7 @@ if (strpos($_SERVER['REQUEST_URI'], '/inventaris/') !== false) {
         <!-- Divider -->
         <hr class="border-white border-opacity-10 my-2">
         
-        <!-- Kelola User (Admin Only) -->
+        <!-- Kelola User (Admin only) -->
         <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'administrator'): ?>
         <a href="<?= $base_path ?>/users/index.php" 
            class="nav-link <?= (strpos($current_uri, '/users/') !== false) ? 'active' : '' ?>">

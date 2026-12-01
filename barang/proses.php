@@ -10,7 +10,31 @@
 session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
+require_once '../config/permissions.php';
 require_once '../config/log_helper.php';
+
+function barangNamaSudahAda($conn, $nama_barang, $exclude_id = 0)
+{
+    $nama_barang = escape(trim((string)$nama_barang));
+    $query = "SELECT id FROM barang
+              WHERE LOWER(TRIM(nama_barang)) = LOWER(TRIM('$nama_barang'))";
+
+    if ($exclude_id > 0) {
+        $query .= " AND id != " . (int)$exclude_id;
+    }
+
+    $query .= " LIMIT 1";
+    $result = mysqli_query($conn, $query);
+
+    if ($result === false) {
+        error_log('Gagal memeriksa duplikasi nama barang: ' . mysqli_error($conn));
+        return null;
+    }
+
+    $exists = mysqli_num_rows($result) > 0;
+    mysqli_free_result($result);
+    return $exists;
+}
 
 // Cek parameter aksi
 if (!isset($_GET['aksi'])) {
@@ -19,6 +43,78 @@ if (!isset($_GET['aksi'])) {
 }
 
 $aksi = $_GET['aksi'];
+
+if (in_array($aksi, ['tambah', 'edit', 'hapus', 'cek_nama'], true)) {
+    check_page_access('manage_barang');
+}
+
+if ($aksi == 'cek_nama') {
+    header('Content-Type: application/json');
+
+    $nama_barang = trim((string)($_GET['nama_barang'] ?? ''));
+    $exclude_id = isset($_GET['exclude_id']) ? (int)$_GET['exclude_id'] : 0;
+
+    if ($nama_barang === '') {
+        echo json_encode(['exists' => false]);
+        exit;
+    }
+
+    $exists = barangNamaSudahAda($conn, $nama_barang, $exclude_id);
+    if ($exists === null) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Gagal memeriksa nama barang.']);
+        exit;
+    }
+
+    echo json_encode(['exists' => $exists]);
+    exit;
+}
+
+if ($aksi == 'cek_kode') {
+    header('Content-Type: application/json');
+
+    $kode_barang = strtoupper(trim((string)($_GET['kode_barang'] ?? '')));
+    $exclude_id = isset($_GET['exclude_id']) ? (int)$_GET['exclude_id'] : 0;
+
+    if ($kode_barang === '') {
+        echo json_encode(['exists' => false]);
+        exit;
+    }
+
+    $kode_barang = preg_replace('/[^A-Z0-9]/', '', $kode_barang);
+    $query = "SELECT id FROM barang WHERE UPPER(kode_barang) = UPPER('$kode_barang')";
+    if ($exclude_id > 0) {
+        $query .= " AND id != $exclude_id";
+    }
+
+    $result = mysqli_query($conn, $query);
+    echo json_encode([
+        'exists' => mysqli_num_rows($result) > 0,
+        'kode' => $kode_barang
+    ]);
+    exit;
+}
+
+if ($aksi == 'next_kode') {
+    header('Content-Type: application/json');
+
+    $query = "SELECT kode_barang FROM barang WHERE kode_barang LIKE 'BRG%' ORDER BY CAST(REPLACE(UPPER(kode_barang), 'BRG', '') AS UNSIGNED) DESC LIMIT 1";
+    $result = mysqli_query($conn, $query);
+
+    $next_number = 1;
+    if (mysqli_num_rows($result) > 0) {
+        $row = mysqli_fetch_assoc($result);
+        $last_code = strtoupper(trim($row['kode_barang']));
+        preg_match('/(\d+)$/', $last_code, $matches);
+        if (!empty($matches[1])) {
+            $next_number = (int)$matches[1] + 1;
+        }
+    }
+
+    $next_code = 'BRG' . str_pad((string)$next_number, 3, '0', STR_PAD_LEFT);
+    echo json_encode(['kode' => $next_code]);
+    exit;
+}
 
 /**
  * ========================================
@@ -35,11 +131,27 @@ if ($aksi == 'tambah') {
     
     // Ambil dan sanitasi data dari form
     $kode_barang = escape($_POST['kode_barang']);
-    $nama_barang = escape($_POST['nama_barang']);
+    $nama_barang_input = trim((string)($_POST['nama_barang'] ?? ''));
+    $nama_barang = escape($nama_barang_input);
     $kategori = escape($_POST['kategori']);
     $satuan = escape($_POST['satuan']);
     $stok = (int)$_POST['stok'];
     
+    if ($nama_barang_input === '') {
+        header('Location: tambah.php?status=error&msg=' . urlencode('Nama barang wajib diisi'));
+        exit;
+    }
+
+    $nama_duplikat = barangNamaSudahAda($conn, $nama_barang_input);
+    if ($nama_duplikat === null) {
+        header('Location: tambah.php?status=error&msg=' . urlencode('Gagal memeriksa nama barang'));
+        exit;
+    }
+    if ($nama_duplikat) {
+        header('Location: tambah.php?status=error&msg=' . urlencode('Nama barang sudah digunakan'));
+        exit;
+    }
+
     // Validasi kode barang tidak boleh duplikat
     $cek_kode = "SELECT id FROM barang WHERE kode_barang = '$kode_barang'";
     $result_cek = mysqli_query($conn, $cek_kode);
@@ -88,10 +200,26 @@ elseif ($aksi == 'edit') {
     // Ambil dan sanitasi data dari form
     $id = (int)$_POST['id'];
     $kode_barang = escape($_POST['kode_barang']);
-    $nama_barang = escape($_POST['nama_barang']);
+    $nama_barang_input = trim((string)($_POST['nama_barang'] ?? ''));
+    $nama_barang = escape($nama_barang_input);
     $kategori = escape($_POST['kategori']);
     $satuan = escape($_POST['satuan']);
     
+    if ($nama_barang_input === '') {
+        header('Location: edit.php?id=' . $id . '&status=error&msg=' . urlencode('Nama barang wajib diisi'));
+        exit;
+    }
+
+    $nama_duplikat = barangNamaSudahAda($conn, $nama_barang_input, $id);
+    if ($nama_duplikat === null) {
+        header('Location: edit.php?id=' . $id . '&status=error&msg=' . urlencode('Gagal memeriksa nama barang'));
+        exit;
+    }
+    if ($nama_duplikat) {
+        header('Location: edit.php?id=' . $id . '&status=error&msg=' . urlencode('Nama barang sudah digunakan'));
+        exit;
+    }
+
     // Validasi kode barang tidak boleh duplikat (kecuali dengan dirinya sendiri)
     $cek_kode = "SELECT id FROM barang 
                  WHERE kode_barang = '$kode_barang' 

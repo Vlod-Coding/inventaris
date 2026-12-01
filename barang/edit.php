@@ -10,6 +10,9 @@
 session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
+require_once '../config/permissions.php';
+
+check_page_access('manage_barang');
 
 // Set variabel untuk template
 $page_title = 'Edit Barang';
@@ -64,6 +67,11 @@ include '../includes/header.php';
                         Form Edit Data Barang
                     </div>
                     <div class="card-body">
+                        <?php if (($_GET['status'] ?? '') === 'error'): ?>
+                            <div class="alert alert-danger" role="alert">
+                                <?= htmlspecialchars($_GET['msg'] ?? 'Terjadi kesalahan.', ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                        <?php endif; ?>
                         <form action="proses.php?aksi=edit" method="POST" id="formEdit">
                             
                             <!-- Hidden ID -->
@@ -80,10 +88,11 @@ include '../includes/header.php';
                                        name="kode_barang" 
                                        value="<?= $data['kode_barang'] ?>"
                                        required
-                                       autofocus>
+                                       autofocus
+                                       readonly>
                                 <small class="text-muted">
                                     <i class="fas fa-info-circle me-1"></i>
-                                    Kode barang harus unik
+                                    Kode barang memakai format BRG + nomor dan tidak bisa diubah secara manual.
                                 </small>
                             </div>
                             
@@ -98,6 +107,10 @@ include '../includes/header.php';
                                        name="nama_barang" 
                                        value="<?= $data['nama_barang'] ?>"
                                        required>
+                                <div class="invalid-feedback" id="namaBarangFeedback">
+                                    Nama barang sudah digunakan. Gunakan nama yang berbeda.
+                                </div>
+                                <small class="text-muted">Nama barang harus unik; perbedaan huruf besar/kecil tidak dianggap sebagai nama berbeda.</small>
                             </div>
                             
                             <!-- Kategori -->
@@ -234,17 +247,145 @@ include '../includes/header.php';
 
 <!-- Validasi Form dengan JavaScript -->
 <script>
-document.getElementById('formEdit').addEventListener('submit', function(e) {
-    // Validasi kode barang (hanya alfanumerik)
-    const kodeBarang = document.getElementById('kode_barang').value;
-    const regex = /^[a-zA-Z0-9]+$/;
+const formEdit = document.getElementById('formEdit');
+const kodeBarangEditInput = document.getElementById('kode_barang');
+const namaBarangEditInput = document.getElementById('nama_barang');
+const namaBarangFeedback = document.getElementById('namaBarangFeedback');
+const currentKodeBarang = kodeBarangEditInput.value.trim();
+let namaCheckTimer = null;
+let namaCheckRequest = 0;
+
+async function cekNamaBarangDuplicateEdit() {
+    const requestId = ++namaCheckRequest;
+    const value = namaBarangEditInput.value.trim();
+    const id = document.querySelector('input[name="id"]').value;
+    namaBarangEditInput.classList.remove('is-invalid', 'is-valid');
+
+    if (!value) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`proses.php?aksi=cek_nama&nama_barang=${encodeURIComponent(value)}&exclude_id=${encodeURIComponent(id)}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (requestId !== namaCheckRequest) {
+            return;
+        }
+
+        namaBarangEditInput.classList.add(data.exists ? 'is-invalid' : 'is-valid');
+        namaBarangFeedback.textContent = data.exists
+            ? 'Nama barang sudah digunakan. Gunakan nama yang berbeda.'
+            : '';
+    } catch (error) {
+        console.error('Gagal cek nama barang edit:', error);
+    }
+}
+
+function setEditKodeBarangState(isDuplicate) {
+    kodeBarangEditInput.classList.remove('is-invalid', 'is-valid');
+
+    if (!kodeBarangEditInput.value.trim()) {
+        return;
+    }
+
+    if (!/^BRG\d+$/.test(kodeBarangEditInput.value.trim())) {
+        kodeBarangEditInput.classList.add('is-invalid');
+        return;
+    }
+
+    if (isDuplicate) {
+        kodeBarangEditInput.classList.add('is-invalid');
+    } else {
+        kodeBarangEditInput.classList.add('is-valid');
+    }
+}
+
+async function cekKodeBarangDuplicateEdit() {
+    const value = kodeBarangEditInput.value.trim();
+
+    if (!value || !/^BRG\d+$/.test(value)) {
+        setEditKodeBarangState(false);
+        return;
+    }
+
+    if (value.toUpperCase() === currentKodeBarang.toUpperCase()) {
+        setEditKodeBarangState(false);
+        return;
+    }
+
+    const id = document.querySelector('input[name="id"]').value;
+
+    try {
+        const response = await fetch(`proses.php?aksi=cek_kode&kode_barang=${encodeURIComponent(value)}&exclude_id=${encodeURIComponent(id)}`);
+        const data = await response.json();
+
+        if (data.exists) {
+            setEditKodeBarangState(true);
+            Swal.fire({
+                icon: 'error',
+                title: 'Kode Barang Sudah Ada',
+                text: `Kode "${value}" sudah dipakai oleh barang lain.`,
+                showConfirmButton: true,
+                timer: 2000,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        setEditKodeBarangState(false);
+    } catch (error) {
+        console.error('Gagal cek kode barang edit:', error);
+    }
+}
+
+kodeBarangEditInput.addEventListener('keydown', function(e) {
+    if (['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+        return;
+    }
+
+    e.preventDefault();
+});
+
+namaBarangEditInput.addEventListener('input', function() {
+    clearTimeout(namaCheckTimer);
+    namaCheckRequest++;
+    namaBarangEditInput.classList.remove('is-invalid', 'is-valid');
+    namaCheckTimer = setTimeout(cekNamaBarangDuplicateEdit, 350);
+});
+
+namaBarangEditInput.addEventListener('blur', function() {
+    clearTimeout(namaCheckTimer);
+    cekNamaBarangDuplicateEdit();
+});
+
+formEdit.addEventListener('submit', function(e) {
+    const kodeBarang = kodeBarangEditInput.value.trim();
+    const regex = /^BRG\d+$/;
     
     if (!regex.test(kodeBarang)) {
         e.preventDefault();
         Swal.fire({
             icon: 'error',
             title: 'Kode Barang Tidak Valid',
-            text: 'Kode barang hanya boleh berisi huruf dan angka tanpa spasi atau karakter khusus!',
+            text: 'Kode barang harus berformat BRG001, BRG002, dst.',
+        });
+        return false;
+    }
+
+    if (kodeBarangEditInput.classList.contains('is-invalid')) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: 'Kode Barang Sudah Ada',
+            text: 'Mohon gunakan kode barang yang belum dipakai.',
         });
         return false;
     }

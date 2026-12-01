@@ -51,12 +51,9 @@ if (isset($_GET['success'])) {
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- SweetAlert2 -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    
     <style>
         body {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            background: linear-gradient(135deg, #eef4fc 0%, #dfeafa 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -356,7 +353,7 @@ if (isset($_GET['success'])) {
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            background: linear-gradient(135deg, #1d428a 0%, #15366f 100%);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -383,7 +380,7 @@ if (isset($_GET['success'])) {
             left: 0;
             width: 120px;
             height: 60px;
-            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            background: linear-gradient(135deg, #1d428a 0%, #15366f 100%);
             border: 3px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
         }
@@ -394,7 +391,7 @@ if (isset($_GET['success'])) {
             left: 0;
             width: 120px;
             height: 60px;
-            background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+            background: linear-gradient(135deg, #3c72c7 0%, #2856a5 100%);
             border: 3px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
             transform-origin: bottom;
@@ -439,22 +436,6 @@ if (isset($_GET['success'])) {
             }
         }
         
-        .loading-text {
-            color: white;
-            font-size: 1.2rem;
-            font-weight: 600;
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.6;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
-        
         .login-card {
             background: white;
             border-radius: 20px;
@@ -466,24 +447,28 @@ if (isset($_GET['success'])) {
             z-index: 10;
         }
         .login-header {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            background: linear-gradient(135deg, #1d428a 0%, #15366f 100%);
             color: white;
             padding: 30px;
             text-align: center;
         }
-        .login-header i {
-            font-size: 3rem;
-            margin-bottom: 10px;
+        .login-header .login-logo {
+            display: block;
+            width: 160px;
+            height: 120px;
+            object-fit: contain;
+            margin: 0 auto 15px;
+            filter: brightness(0) invert(1);
         }
         .login-body {
             padding: 40px;
         }
         .form-control:focus {
-            border-color: #1a1a1a;
-            box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.1);
+            border-color: #2f80ed;
+            box-shadow: 0 0 0 0.2rem rgba(47, 128, 237, 0.15);
         }
         .btn-login {
-            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            background: linear-gradient(135deg, #1d428a 0%, #15366f 100%);
             border: none;
             padding: 12px;
             font-weight: 600;
@@ -493,11 +478,11 @@ if (isset($_GET['success'])) {
         .btn-login:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-            background: linear-gradient(135deg, #2d2d2d 0%, #3d3d3d 100%);
+            background: linear-gradient(135deg, #2856a5 0%, #1d428a 100%);
         }
         .default-login-info {
-            background: #f5f5f5;
-            border-left: 4px solid #1a1a1a;
+            background: #e8f2ff;
+            border-left: 4px solid #2f80ed;
             padding: 15px;
             border-radius: 8px;
             margin-top: 20px;
@@ -515,14 +500,10 @@ if (isset($_GET['success'])) {
                 padding: 20px 15px;
             }
             
-            .login-header i {
-                font-size: 2rem;
-                margin-bottom: 8px;
-            }
-            
-            .login-header h3 {
-                font-size: 1.3rem;
-                margin-bottom: 5px;
+            .login-header .login-logo {
+                width: 135px;
+                height: 102px;
+                margin-bottom: 10px;
             }
             
             .login-header small {
@@ -570,9 +551,6 @@ if (isset($_GET['success'])) {
                 font-size: 1.8rem;
             }
             
-            .loading-text {
-                font-size: 1rem;
-            }
         }
     </style>
 </head>
@@ -587,7 +565,6 @@ if (isset($_GET['success'])) {
             <i class="fas fa-box-open"></i>
         </div>
     </div>
-    <div class="loading-text">Sistem Inventaris</div>
 </div>
 
 <!-- Animated Background -->
@@ -608,13 +585,26 @@ if (isset($_GET['success'])) {
     <div class="login-card mx-auto">
         <!-- Header -->
         <div class="login-header">
-            <i class="fas fa-box-open fa-3x mb-3"></i>
-            <h3 class="mb-0">Sistem Inventaris</h3>
+            <img src="../assets/images/logo-sidebar.png"
+                 alt="Logo Sistem Inventaris"
+                 class="login-logo"
+                 width="160"
+                 height="120">
             <p class="mb-0 mt-2">Silakan login untuk melanjutkan</p>
         </div>
 
         <!-- Body -->
         <div class="login-body">
+            <?php if ($error): ?>
+                <div class="alert alert-danger border-0 shadow-sm mb-3" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i><?= htmlspecialchars($error) ?>
+                </div>
+            <?php elseif ($success): ?>
+                <div class="alert alert-success border-0 shadow-sm mb-3" role="alert">
+                    <i class="fas fa-check-circle me-2"></i><?= htmlspecialchars($success) ?>
+                </div>
+            <?php endif; ?>
+
             <form action="proses_login.php" method="POST">
                 <!-- Username -->
                 <div class="mb-3">
@@ -640,24 +630,12 @@ if (isset($_GET['success'])) {
                 </button>
             </form>
 
-            <!-- Info Default Login -->
-            <div class="alert alert-info mt-4 mb-0">
-                <small>
-                    <i class="fas fa-info-circle me-2"></i>
-                    <strong>Default Login:</strong><br>
-                    Username: <code>admin</code><br>
-                    Password: <code>admin123</code>
-                </small>
-            </div>
         </div>
     </div>
 </div>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-
-<!-- SweetAlert2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     // Loading Screen Control
@@ -669,37 +647,6 @@ if (isset($_GET['success'])) {
             loadingScreen.classList.add('fade-out');
         }, 2500);
     });
-    
-    // Show error popup if there's an error
-    <?php if ($error): ?>
-        // Wait for loading screen to finish before showing error
-        setTimeout(function() {
-            Swal.fire({
-                icon: 'error',
-                title: 'Login Gagal!',
-                text: '<?= $error ?>',
-                confirmButtonText: 'OK',
-                confirmButtonColor: '#1a1a1a',
-                backdrop: true,
-                allowOutsideClick: true
-            });
-        }, 3000);
-    <?php endif; ?>
-    
-    <?php if ($success): ?>
-        // Wait for loading screen to finish before showing success
-        setTimeout(function() {
-            Swal.fire({
-                icon: 'success',
-                title: 'Username Berhasil Diupdate!',
-                text: '<?= $success ?>',
-                confirmButtonText: 'OK',
-                confirmButtonColor: '#1a1a1a',
-                backdrop: true,
-                allowOutsideClick: true
-            });
-        }, 3000);
-    <?php endif; ?>
 </script>
 
 </body>

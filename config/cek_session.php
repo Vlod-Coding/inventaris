@@ -8,6 +8,8 @@
  * Cara pakai: Include file ini di setiap halaman yang butuh login
  */
 
+require_once __DIR__ . '/app_url.php';
+
 // Pastikan session sudah dimulai
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
@@ -16,8 +18,7 @@ if (session_status() == PHP_SESSION_NONE) {
 // Cek apakah user sudah login
 if (!isset($_SESSION['login']) || $_SESSION['login'] !== true) {
     // Jika belum login, redirect ke halaman login
-    header('Location: ../auth/login.php?error=2');
-    exit;
+    redirect_to_app_path('auth/login.php?error=2');
 }
 
 // Optional: Cek timeout session (30 menit)
@@ -27,8 +28,7 @@ if (isset($_SESSION['last_activity']) &&
     // Session timeout, logout otomatis
     session_unset();
     session_destroy();
-    header('Location: ../auth/login.php?error=3');
-    exit;
+    redirect_to_app_path('auth/login.php?error=3');
 }
 
 // Update waktu aktivitas terakhir

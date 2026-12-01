@@ -73,7 +73,7 @@ if ($is_batch) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Surat Pengeluaran Barang - <?= $data['kode_barang'] ?></title>
+    <title>Surat Pengeluaran Barang</title>
     <style>
         * {
             margin: 0;
@@ -95,10 +95,29 @@ if ($is_batch) {
         
         /* Header */
         .header {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px;
             text-align: center;
             margin-bottom: 30px;
             padding-bottom: 20px;
             border-bottom: 3px solid #000;
+        }
+
+        .company-logo {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 110px;
+            height: 82px;
+            object-fit: contain;
+            transform: translateY(-50%);
+        }
+
+        .company-copy {
+            width: 100%;
         }
         
         .company-name {
@@ -213,7 +232,7 @@ if ($is_batch) {
             position: fixed;
             top: 20px;
             right: 20px;
-            background: #1a1a1a;
+            background: #1d428a;
             color: white;
             border: none;
             padding: 12px 24px;
@@ -226,7 +245,7 @@ if ($is_batch) {
         }
         
         .print-button:hover {
-            background: #2d2d2d;
+            background: #15366f;
         }
         
         .print-button i {
@@ -254,8 +273,15 @@ if ($is_batch) {
     <div class="container">
         <!-- Header -->
         <div class="header">
-            <div class="company-name">SISTEM INVENTARIS</div>
-            <div class="company-tagline">MANAJEMEN STOK BARANG</div>
+            <img class="company-logo"
+                 src="../assets/images/logo-sidebar.png"
+                 alt="Logo Sistem Inventaris"
+                 width="110"
+                 height="82">
+            <div class="company-copy">
+                <div class="company-name">SISTEM INVENTARIS</div>
+                <div class="company-tagline">MANAJEMEN STOK BARANG</div>
+            </div>
         </div>
         
         <!-- Title -->

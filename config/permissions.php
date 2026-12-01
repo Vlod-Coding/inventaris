@@ -7,6 +7,8 @@
  * Fungsi: Helper functions untuk mengecek permission berdasarkan role
  */
 
+require_once __DIR__ . '/app_url.php';
+
 // Pastikan session sudah dimulai
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -50,7 +52,7 @@ function is_view_only() {
 
 /**
  * Cek apakah user bisa akses halaman tertentu
- * @param string $page - nama halaman (barang, transaksi, users)
+ * @param string $page - nama halaman atau izin (barang, manage_barang, transaksi, users)
  * @return bool
  */
 function can_access_page($page) {
@@ -58,6 +60,8 @@ function can_access_page($page) {
     
     switch($page) {
         case 'barang':
+            return in_array($_SESSION['role'], ['cs', 'administrator', 'owner']);
+        case 'manage_barang':
             return can_manage_barang();
         case 'transaksi':
             return can_manage_transactions();
@@ -79,8 +83,7 @@ function can_access_page($page) {
 function check_page_access($page) {
     if (!can_access_page($page)) {
         $_SESSION['error_message'] = 'Akses ditolak! Anda tidak memiliki izin untuk mengakses halaman ini.';
-        header('Location: ../index.php');
-        exit;
+        redirect_to_app_path('index.php');
     }
 }
 ?>

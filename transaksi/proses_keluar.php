@@ -10,7 +10,10 @@
 session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
+require_once '../config/permissions.php';
 require_once '../config/log_helper.php';
+
+check_page_access('transaksi');
 
 // Validasi form sudah disubmit
 if ($_SERVER['REQUEST_METHOD'] != 'POST') {
@@ -158,7 +161,7 @@ try {
     mysqli_rollback($conn);
     
     // Redirect dengan pesan error
-    header('Location: stok_keluar_multi.php?status=error&msg=' . urlencode($e->getMessage()));
+    header('Location: stok_keluar.php?status=error&msg=' . urlencode($e->getMessage()));
     exit;
 }
 ?>

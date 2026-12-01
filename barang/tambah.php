@@ -10,6 +10,9 @@
 session_start();
 require_once '../config/koneksi.php';
 require_once '../config/cek_session.php';
+require_once '../config/permissions.php';
+
+check_page_access('manage_barang');
 
 // Set variabel untuk template
 $page_title = 'Tambah Barang';
@@ -44,6 +47,11 @@ include '../includes/header.php';
                         Form Tambah Barang Baru
                     </div>
                     <div class="card-body">
+                        <?php if (($_GET['status'] ?? '') === 'error'): ?>
+                            <div class="alert alert-danger" role="alert">
+                                <?= htmlspecialchars($_GET['msg'] ?? 'Terjadi kesalahan.', ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                        <?php endif; ?>
                         <form action="proses.php?aksi=tambah" method="POST" id="formTambah">
                             
                             <!-- Kode Barang -->
@@ -55,12 +63,13 @@ include '../includes/header.php';
                                        class="form-control" 
                                        id="kode_barang" 
                                        name="kode_barang" 
-                                       placeholder="Contoh: BRG001"
+                                       placeholder="BRG001"
                                        required
-                                       autofocus>
+                                       autofocus
+                                       readonly>
                                 <small class="text-muted">
                                     <i class="fas fa-info-circle me-1"></i>
-                                    Kode barang harus unik dan tidak boleh sama
+                                    Kode barang otomatis dibuat berdasarkan nomor terakhir di database. Format: BRG001, BRG002, dst.
                                 </small>
                             </div>
                             
@@ -75,6 +84,10 @@ include '../includes/header.php';
                                        name="nama_barang" 
                                        placeholder="Contoh: Laptop Dell Inspiron 15"
                                        required>
+                                <div class="invalid-feedback" id="namaBarangFeedback">
+                                    Nama barang sudah digunakan. Gunakan nama yang berbeda.
+                                </div>
+                                <small class="text-muted">Nama barang harus unik; perbedaan huruf besar/kecil tidak dianggap sebagai nama berbeda.</small>
                             </div>
                             
                             <!-- Kategori -->
@@ -203,21 +216,168 @@ include '../includes/header.php';
 
 <!-- Validasi Form dengan JavaScript -->
 <script>
-document.getElementById('formTambah').addEventListener('submit', function(e) {
-    // Validasi kode barang (hanya alfanumerik)
-    const kodeBarang = document.getElementById('kode_barang').value;
-    const regex = /^[a-zA-Z0-9]+$/;
+const formTambah = document.getElementById('formTambah');
+const kodeBarangInput = document.getElementById('kode_barang');
+const namaBarangInput = document.getElementById('nama_barang');
+const namaBarangFeedback = document.getElementById('namaBarangFeedback');
+let kodeCheckTimer = null;
+let namaCheckTimer = null;
+let namaCheckRequest = 0;
+
+async function cekNamaBarangDuplicate() {
+    const requestId = ++namaCheckRequest;
+    const value = namaBarangInput.value.trim();
+    namaBarangInput.classList.remove('is-invalid', 'is-valid');
+
+    if (!value) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`proses.php?aksi=cek_nama&nama_barang=${encodeURIComponent(value)}`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (requestId !== namaCheckRequest) {
+            return;
+        }
+
+        namaBarangInput.classList.add(data.exists ? 'is-invalid' : 'is-valid');
+        namaBarangFeedback.textContent = data.exists
+            ? 'Nama barang sudah digunakan. Gunakan nama yang berbeda.'
+            : '';
+    } catch (error) {
+        console.error('Gagal cek nama barang:', error);
+    }
+}
+
+function formatBarangCode(value) {
+    const clean = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!clean) return '';
+    if (clean.startsWith('BRG')) {
+        return clean;
+    }
+    return 'BRG' + clean.replace(/^BRG/i, '');
+}
+
+async function generateNextKodeBarang() {
+    try {
+        const response = await fetch('proses.php?aksi=next_kode');
+        const data = await response.json();
+        const nextKode = formatBarangCode(data.kode || 'BRG001');
+        kodeBarangInput.value = nextKode;
+        kodeBarangInput.setAttribute('readonly', true);
+        kodeBarangInput.classList.remove('is-invalid', 'is-valid');
+    } catch (error) {
+        console.error('Gagal generate kode otomatis:', error);
+        kodeBarangInput.value = 'BRG001';
+    }
+}
+
+function setKodeBarangState(isDuplicate) {
+    kodeBarangInput.classList.remove('is-invalid', 'is-valid');
+
+    if (!kodeBarangInput.value.trim()) {
+        return;
+    }
+
+    if (!/^BRG\d+$/.test(kodeBarangInput.value.trim())) {
+        kodeBarangInput.classList.add('is-invalid');
+        return;
+    }
+
+    if (isDuplicate) {
+        kodeBarangInput.classList.add('is-invalid');
+    } else {
+        kodeBarangInput.classList.add('is-valid');
+    }
+}
+
+async function cekKodeBarangDuplicate() {
+    const value = kodeBarangInput.value.trim();
+
+    if (!value || !/^BRG\d+$/.test(value)) {
+        setKodeBarangState(false);
+        return;
+    }
+
+    try {
+        const response = await fetch(`proses.php?aksi=cek_kode&kode_barang=${encodeURIComponent(value)}`);
+        const data = await response.json();
+
+        if (data.exists) {
+            setKodeBarangState(true);
+            Swal.fire({
+                icon: 'error',
+                title: 'Kode Barang Sudah Ada',
+                text: `Kode "${value}" sudah dipakai. Sistem akan membuat kode berikutnya secara otomatis.`,
+                showConfirmButton: true,
+                timer: 2200,
+                timerProgressBar: true
+            });
+            return;
+        }
+
+        setKodeBarangState(false);
+    } catch (error) {
+        console.error('Gagal cek kode barang:', error);
+    }
+}
+
+kodeBarangInput.addEventListener('keydown', function(e) {
+    if (['Backspace', 'Delete', 'Tab', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        return;
+    }
+
+    if (e.ctrlKey || e.metaKey) {
+        return;
+    }
+
+    e.preventDefault();
+});
+
+window.addEventListener('load', function() {
+    generateNextKodeBarang();
+});
+
+namaBarangInput.addEventListener('input', function() {
+    clearTimeout(namaCheckTimer);
+    namaCheckRequest++;
+    namaBarangInput.classList.remove('is-invalid', 'is-valid');
+    namaCheckTimer = setTimeout(cekNamaBarangDuplicate, 350);
+});
+
+namaBarangInput.addEventListener('blur', function() {
+    clearTimeout(namaCheckTimer);
+    cekNamaBarangDuplicate();
+});
+
+formTambah.addEventListener('submit', function(e) {
+    const kodeBarang = kodeBarangInput.value.trim();
+    const regex = /^BRG\d+$/;
     
     if (!regex.test(kodeBarang)) {
         e.preventDefault();
         Swal.fire({
             icon: 'error',
             title: 'Kode Barang Tidak Valid',
-            text: 'Kode barang hanya boleh berisi huruf dan angka tanpa spasi atau karakter khusus!',
+            text: 'Kode barang harus berformat BRG001, BRG002, dst.',
         });
         return false;
     }
-    
+
+    if (kodeBarangInput.classList.contains('is-invalid')) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: 'Kode Barang Sudah Ada',
+            text: 'Kode barang yang otomatis dibuat sudah ada. Silakan muat ulang form.',
+        });
+        return false;
+    }
+
     // Validasi stok (tidak boleh negatif)
     const stok = parseInt(document.getElementById('stok').value);
     if (stok < 0) {
